@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ascent Manila 2026 - Decklist Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #1a1a1a;
+            color: #e0e0e0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #333;
+        }
+
+        h1 {
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .stats {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .filters {
+            background: #242424;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-size: 12px;
+            color: #888;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        select {
+            background: #1a1a1a;
+            color: #e0e0e0;
+            border: 1px solid #444;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            min-width: 200px;
+            cursor: pointer;
+        }
+
+        select:hover {
+            border-color: #666;
+        }
+
+        .results-count {
+            margin-left: auto;
+            color: #888;
+            font-size: 14px;
+        }
+
+        .decklist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .decklist-card {
+            background: #242424;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #333;
+            transition: all 0.2s;
+        }
+
+        .decklist-card:hover {
+            border-color: #555;
+            transform: translateY(-2px);
+        }
+
+        .decklist-header {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #333;
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .standing-badge {
+            background: #333;
+            color: #ffd700;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 4px;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .username {
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .record {
+            font-size: 12px;
+            color: #888;
+            margin-left: auto;
+        }
+
+        .player-id {
+            font-size: 11px;
+            color: #555;
+            margin-bottom: 5px;
+        }
+
+        .champion-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+
+        .spirit-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .spirit-fire { background: #d64545; color: #fff; }
+        .spirit-water { background: #4590d6; color: #fff; }
+        .spirit-wind { background: #45d690; color: #fff; }
+        .spirit-luxem { background: #d6b445; color: #000; }
+        .spirit-crux { background: #9045d6; color: #fff; }
+        .spirit-neos { background: #d645b4; color: #fff; }
+        .spirit-tera { background: #8b7355; color: #fff; }
+        .spirit-default { background: #666; color: #fff; }
+
+        .deck-section {
+            margin-bottom: 15px;
+        }
+
+        .deck-section-title {
+            font-size: 12px;
+            color: #888;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .card-list {
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .card-item {
+            color: #b0b0b0;
+            padding: 2px 0;
+        }
+
+        .card-quantity {
+            color: #888;
+            font-weight: 600;
+            margin-right: 6px;
+        }
+
+        .no-results {
+            text-align: center;
+            color: #666;
+            padding: 60px 20px;
+            font-size: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .decklist-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            select {
+                width: 100%;
+            }
+
+            .results-count {
+                margin-left: 0;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Ascent Manila 2026 - Decklists</h1>
+            <div class="stats" id="stats">Loading...</div>
+        </header>
+
+        <div class="filters">
+            <div class="filter-group">
+                <label for="spirit-filter">Filter by Spirit</label>
+                <select id="spirit-filter">
+                    <option value="">All Spirits</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="champion-filter">Filter by Champion</label>
+                <select id="champion-filter">
+                    <option value="">All Champions</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="sort-select">Sort By</label>
+                <select id="sort-select">
+                    <option value="standing">Standing (Best First)</option>
+                    <option value="standing-desc">Standing (Worst First)</option>
+                    <option value="username">Username (A-Z)</option>
+                    <option value="username-desc">Username (Z-A)</option>
+                    <option value="points">Points (High to Low)</option>
+                    <option value="points-desc">Points (Low to High)</option>
+                </select>
+            </div>
+            <div class="results-count" id="results-count"></div>
+        </div>
+
+        <div class="decklist-grid" id="decklist-grid"></div>
+    </div>
+
+    <script>
+        let allDecklists = [];
+        let filteredDecklists = [];
+
+        // Extract base champion name (remove level indicators)
+        function getBaseChampionName(championName) {
+            if (!championName) return 'Unknown';
+            // Remove common level indicators like ", Level 1", ", Loyal Valet", etc.
+            return championName.split(',')[0].trim();
+        }
+
+        // Extract spirit from material deck
+        function getSpirit(decklist) {
+            if (!decklist.material || decklist.material.length === 0) return 'Unknown';
+            const spiritCard = decklist.material[0];
+            if (!spiritCard.card) return 'Unknown';
+
+            const cardName = spiritCard.card.toLowerCase();
+            if (cardName.includes('fire')) return 'Fire';
+            if (cardName.includes('water')) return 'Water';
+            if (cardName.includes('wind')) return 'Wind';
+            if (cardName.includes('luxem')) return 'Luxem';
+            if (cardName.includes('crux')) return 'Crux';
+            if (cardName.includes('neos')) return 'Neos';
+            if (cardName.includes('tera')) return 'Tera';
+
+            return 'Unknown';
+        }
+
+        // Get champion name from material deck (usually the 2nd card)
+        function getChampion(decklist) {
+            if (!decklist.material || decklist.material.length < 2) return 'Unknown';
+            const championCard = decklist.material[1];
+            return championCard.card || 'Unknown';
+        }
+
+        // Get spirit badge class
+        function getSpiritClass(spirit) {
+            const spiritLower = spirit.toLowerCase();
+            if (spiritLower === 'fire') return 'spirit-fire';
+            if (spiritLower === 'water') return 'spirit-water';
+            if (spiritLower === 'wind') return 'spirit-wind';
+            if (spiritLower === 'luxem') return 'spirit-luxem';
+            if (spiritLower === 'crux') return 'spirit-crux';
+            if (spiritLower === 'neos') return 'spirit-neos';
+            if (spiritLower === 'tera') return 'spirit-tera';
+            return 'spirit-default';
+        }
+
+        // Render a single decklist card
+        function renderDecklistCard(data) {
+            const spirit = getSpirit(data.decklist);
+            const champion = getChampion(data.decklist);
+            const baseChampion = getBaseChampionName(champion);
+
+            let html = `
+                <div class="decklist-card">
+                    <div class="decklist-header">
+            `;
+
+            // Player info section (standing, username, record)
+            if (data.player_info) {
+                const { username, wins, losses, ties, points } = data.player_info;
+                const standing = data.standing || '?';
+                const record = `${wins}-${losses}${ties > 0 ? '-' + ties : ''} (${points} pts)`;
+
+                html += `
+                        <div class="player-info">
+                            <span class="standing-badge">#${standing}</span>
+                            <span class="username">${username}</span>
+                            <span class="record">${record}</span>
+                        </div>
+                `;
+            }
+
+            html += `
+                        <div class="player-id">Player ID: ${data.player_id}</div>
+                        <div class="champion-name">${baseChampion}</div>
+                        <span class="spirit-badge ${getSpiritClass(spirit)}">${spirit}</span>
+                    </div>
+            `;
+
+            // Material Deck
+            if (data.decklist.material && data.decklist.material.length > 0) {
+                html += `
+                    <div class="deck-section">
+                        <div class="deck-section-title">Material (${data.decklist.material.length})</div>
+                        <div class="card-list">
+                `;
+                data.decklist.material.forEach(card => {
+                    html += `<div class="card-item"><span class="card-quantity">${card.quantity}</span>${card.card}</div>`;
+                });
+                html += `</div></div>`;
+            }
+
+            // Main Deck
+            if (data.decklist.main && data.decklist.main.length > 0) {
+                const mainCount = data.decklist.main.reduce((sum, card) => sum + (card.quantity || 0), 0);
+                html += `
+                    <div class="deck-section">
+                        <div class="deck-section-title">Main Deck (${mainCount})</div>
+                        <div class="card-list">
+                `;
+                data.decklist.main.forEach(card => {
+                    html += `<div class="card-item"><span class="card-quantity">${card.quantity}</span>${card.card}</div>`;
+                });
+                html += `</div></div>`;
+            }
+
+            // Sideboard
+            if (data.decklist.sideboard && data.decklist.sideboard.length > 0) {
+                const sideboardCount = data.decklist.sideboard.reduce((sum, card) => sum + (card.quantity || 0), 0);
+                html += `
+                    <div class="deck-section">
+                        <div class="deck-section-title">Sideboard (${sideboardCount})</div>
+                        <div class="card-list">
+                `;
+                data.decklist.sideboard.forEach(card => {
+                    html += `<div class="card-item"><span class="card-quantity">${card.quantity}</span>${card.card}</div>`;
+                });
+                html += `</div></div>`;
+            }
+
+            html += `</div>`;
+            return html;
+        }
+
+        // Render all decklists
+        function renderDecklists() {
+            const grid = document.getElementById('decklist-grid');
+
+            if (filteredDecklists.length === 0) {
+                grid.innerHTML = '<div class="no-results">No decklists match your filters</div>';
+                return;
+            }
+
+            grid.innerHTML = filteredDecklists.map(d => renderDecklistCard(d)).join('');
+            document.getElementById('results-count').textContent =
+                `Showing ${filteredDecklists.length} of ${allDecklists.length} decklists`;
+        }
+
+        // Sort decklists
+        function sortDecklists(decklists) {
+            const sortBy = document.getElementById('sort-select').value;
+            const sorted = [...decklists];
+
+            switch (sortBy) {
+                case 'standing':
+                    sorted.sort((a, b) => {
+                        const standingA = a.standing || 999999;
+                        const standingB = b.standing || 999999;
+                        return standingA - standingB;
+                    });
+                    break;
+                case 'standing-desc':
+                    sorted.sort((a, b) => {
+                        const standingA = a.standing || -1;
+                        const standingB = b.standing || -1;
+                        return standingB - standingA;
+                    });
+                    break;
+                case 'username':
+                    sorted.sort((a, b) => {
+                        const usernameA = a.player_info?.username?.toLowerCase() || 'zzz';
+                        const usernameB = b.player_info?.username?.toLowerCase() || 'zzz';
+                        return usernameA.localeCompare(usernameB);
+                    });
+                    break;
+                case 'username-desc':
+                    sorted.sort((a, b) => {
+                        const usernameA = a.player_info?.username?.toLowerCase() || '';
+                        const usernameB = b.player_info?.username?.toLowerCase() || '';
+                        return usernameB.localeCompare(usernameA);
+                    });
+                    break;
+                case 'points':
+                    sorted.sort((a, b) => {
+                        const pointsA = a.player_info?.points || 0;
+                        const pointsB = b.player_info?.points || 0;
+                        return pointsB - pointsA;
+                    });
+                    break;
+                case 'points-desc':
+                    sorted.sort((a, b) => {
+                        const pointsA = a.player_info?.points || 0;
+                        const pointsB = b.player_info?.points || 0;
+                        return pointsA - pointsB;
+                    });
+                    break;
+            }
+
+            return sorted;
+        }
+
+        // Apply filters
+        function applyFilters() {
+            const spiritFilter = document.getElementById('spirit-filter').value;
+            const championFilter = document.getElementById('champion-filter').value;
+
+            filteredDecklists = allDecklists.filter(data => {
+                const spirit = getSpirit(data.decklist);
+                const champion = getChampion(data.decklist);
+                const baseChampion = getBaseChampionName(champion);
+
+                if (spiritFilter && spirit !== spiritFilter) return false;
+                if (championFilter && baseChampion !== championFilter) return false;
+
+                return true;
+            });
+
+            // Apply sorting
+            filteredDecklists = sortDecklists(filteredDecklists);
+
+            renderDecklists();
+        }
+
+        // Populate filter dropdowns
+        function populateFilters() {
+            const spirits = new Set();
+            const champions = new Set();
+
+            allDecklists.forEach(data => {
+                spirits.add(getSpirit(data.decklist));
+                champions.add(getBaseChampionName(getChampion(data.decklist)));
+            });
+
+            // Populate spirit filter
+            const spiritFilter = document.getElementById('spirit-filter');
+            Array.from(spirits).sort().forEach(spirit => {
+                const option = document.createElement('option');
+                option.value = spirit;
+                option.textContent = spirit;
+                spiritFilter.appendChild(option);
+            });
+
+            // Populate champion filter
+            const championFilter = document.getElementById('champion-filter');
+            Array.from(champions).sort().forEach(champion => {
+                const option = document.createElement('option');
+                option.value = champion;
+                option.textContent = champion;
+                championFilter.appendChild(option);
+            });
+
+            // Add event listeners
+            spiritFilter.addEventListener('change', applyFilters);
+            championFilter.addEventListener('change', applyFilters);
+            document.getElementById('sort-select').addEventListener('change', applyFilters);
+        }
+
+        // Load data
+        async function loadData() {
+            try {
+                const response = await fetch('event_42040_decklists.json');
+                allDecklists = await response.json();
+                filteredDecklists = allDecklists;
+
+                document.getElementById('stats').textContent =
+                    `${allDecklists.length} decklists from event #42040`;
+
+                populateFilters();
+
+                // Apply initial sort
+                filteredDecklists = sortDecklists(filteredDecklists);
+                renderDecklists();
+            } catch (error) {
+                console.error('Error loading decklists:', error);
+                document.getElementById('decklist-grid').innerHTML =
+                    '<div class="no-results">Error loading decklists. Make sure event_42040_decklists.json is in the same directory.</div>';
+            }
+        }
+
+        // Initialize
+        loadData();
+    </script>
+</body>
+</html>
